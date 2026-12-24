@@ -10,6 +10,8 @@ This interactive app allows users to:
 Author: Generated for OMG411 course
 """
 
+from pathlib import Path
+
 import streamlit as st
 import numpy as np
 import matplotlib.pyplot as plt
@@ -50,34 +52,31 @@ except ImportError:
 # Set page config
 st.set_page_config(
     page_title="Facility Location Optimization",
-    page_icon="🏭",
+    page_icon=":material/location_on:",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS for better styling
-st.markdown("""
-<style>
-    .main-header {
-        font-size: 2.5rem;
-        color: #1f77b4;
-        text-align: center;
-        margin-bottom: 2rem;
-    }
-    .metric-card {
-        background-color: #f0f2f6;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        border-left: 4px solid #1f77b4;
-    }
-    .problem-description {
-        background-color: #e8f4fd;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        margin: 1rem 0;
-    }
-</style>
-""", unsafe_allow_html=True)
+with st.sidebar:
+    st.image(
+        Path(__file__).resolve().parent / "static" / "urochester-simon-white.svg",
+        width=224,
+        alt="University of Rochester, Simon Business School",
+        link="https://simon.rochester.edu/",
+    )
+    st.markdown("### Facility Location")
+    with st.expander("About the app", icon=":material/info:"):
+        st.markdown("**Facility Location Optimization**")
+        st.caption("Explore how coverage, distance, and cost affect where to open facilities.")
+        st.markdown("**OMG411 · Supply Chain Analytics**")
+        st.markdown("[University of Rochester](https://www.rochester.edu/)  \n[Simon Business School](https://simon.rochester.edu/)")
+        st.markdown("**Instructor**  \n[Yaron Shaposhnik](https://yaronshap.github.io/)")
+        st.markdown("[Email the instructor](mailto:yaron.shaposhnik@simon.rochester.edu)")
+        st.markdown("**Licensing**")
+        st.caption("For educational use. Third-party components retain their own licenses.")
+        st.markdown("[Source code](https://github.com/yaronshap/-App-FacilityLocation)")
+
+st.title("Facility Location Optimization")
 
 def generate_spatial_data(n_demand, n_facilities, seed, distribution_type='Uniform', x_min=0, x_max=10, y_min=0, y_max=8):
     """Generate spatial data for facility location problems
@@ -163,7 +162,7 @@ def create_base_data_visualization(demand_points, demand_weights, facility_point
     fig, ax = plt.subplots(1, 1, figsize=(8, 6))  # Larger figure for better Excel export
     
     # Plot demand points (smaller markers relative to figure size)
-    ax.scatter(demand_points[:, 0], demand_points[:, 1], c='lightblue', s=demand_weights*1.5, 
+    ax.scatter(demand_points[:, 0], demand_points[:, 1], c='#8CB9FF', s=demand_weights*1.5,
                alpha=0.7, edgecolors='black', linewidth=0.5, label='Demand Points (size=weight)')
     
     # Plot potential facilities (smaller markers relative to figure size)
@@ -178,7 +177,7 @@ def create_base_data_visualization(demand_points, demand_weights, facility_point
     # Add demand point numbers (smaller font)
     for i, (x, y) in enumerate(demand_points):
         ax.annotate(f'D{i}', (x, y), xytext=(3, 3), textcoords='offset points', 
-                   fontsize=9, fontweight='bold', color='darkblue')
+                   fontsize=9, fontweight='bold', color='#001E5F')
     
     # Add coverage radius circles around all potential facilities
     if coverage_radius:
@@ -211,7 +210,7 @@ def create_manual_solution_visualization(demand_points, demand_weights, facility
     fig, ax = plt.subplots(1, 1, figsize=(6, 5))
     
     # Plot demand points
-    demand_colors = ['lightblue'] * len(demand_points)
+    demand_colors = ['#8CB9FF'] * len(demand_points)
     demand_sizes = demand_weights * 2
     demand_edges = ['black'] * len(demand_points)
     demand_linewidths = [0.5] * len(demand_points)
@@ -287,7 +286,7 @@ def create_manual_solution_visualization(demand_points, demand_weights, facility
     # Add demand point numbers
     for i, (x, y) in enumerate(demand_points):
         ax.annotate(f'D{i}', (x, y), xytext=(5, 5), textcoords='offset points', 
-                   fontsize=6, fontweight='bold', color='darkblue')
+                   fontsize=6, fontweight='bold', color='#001E5F')
     
     # Create title with manual solution info
     n_demand = len(demand_points)
@@ -319,7 +318,7 @@ def create_problem_visualization(demand_points, demand_weights, facility_points,
     
     # Panel 1: Base Data
     ax = axes[0, 0]
-    ax.scatter(demand_points[:, 0], demand_points[:, 1], c='lightblue', s=demand_weights*2, 
+    ax.scatter(demand_points[:, 0], demand_points[:, 1], c='#8CB9FF', s=demand_weights*2,
                alpha=0.7, edgecolors='black', linewidth=0.5, label='Demand Points (size=weight)')
     ax.scatter(facility_points[:, 0], facility_points[:, 1], c='gray', s=facility_costs/2, 
                alpha=0.8, marker='s', edgecolors='black', linewidth=0.5, label='Potential Facilities (size=cost)')
@@ -337,7 +336,7 @@ def create_problem_visualization(demand_points, demand_weights, facility_points,
                    fontsize=6, fontweight='bold', color='black')
     for i, (x, y) in enumerate(demand_points):
         ax.annotate(f'D{i}', (x, y), xytext=(5, 5), textcoords='offset points', 
-                   fontsize=6, fontweight='bold', color='darkblue')
+                   fontsize=6, fontweight='bold', color='#001E5F')
     
     ax.set_title(f'Base Data: Demand & Potential Facilities\n(Coverage Radius = {coverage_radius})', fontweight='bold', fontsize=10)
     ax.set_xlabel('X Coordinate')
@@ -362,7 +361,7 @@ def create_problem_visualization(demand_points, demand_weights, facility_points,
         solution = solutions[sol_idx]
         
         # Plot demand points
-        ax.scatter(demand_points[:, 0], demand_points[:, 1], c='lightblue', s=demand_weights*2, 
+        ax.scatter(demand_points[:, 0], demand_points[:, 1], c='#8CB9FF', s=demand_weights*2,
                    alpha=0.7, edgecolors='black', linewidth=0.5, label='Demand Points')
         
         # Plot potential facilities
@@ -397,7 +396,7 @@ def create_problem_visualization(demand_points, demand_weights, facility_points,
                        fontsize=6, fontweight='bold', color='black')
         for i, (x, y) in enumerate(demand_points):
             ax.annotate(f'D{i}', (x, y), xytext=(5, 5), textcoords='offset points', 
-                       fontsize=6, fontweight='bold', color='darkblue')
+                       fontsize=6, fontweight='bold', color='#001E5F')
         
         ax.set_title(title, fontweight='bold', fontsize=10)
         ax.set_xlabel('X Coordinate')
@@ -417,7 +416,7 @@ def create_individual_problem_visualization(demand_points, demand_weights, facil
     fig, ax = plt.subplots(1, 1, figsize=(6, 5))
     
     # Plot demand points
-    ax.scatter(demand_points[:, 0], demand_points[:, 1], c='lightblue', s=demand_weights*2, 
+    ax.scatter(demand_points[:, 0], demand_points[:, 1], c='#8CB9FF', s=demand_weights*2,
                alpha=0.7, edgecolors='black', linewidth=0.5, label='Demand Points')
     
     # Plot potential facilities
@@ -454,7 +453,7 @@ def create_individual_problem_visualization(demand_points, demand_weights, facil
     # Add demand point numbers
     for i, (x, y) in enumerate(demand_points):
         ax.annotate(f'D{i}', (x, y), xytext=(5, 5), textcoords='offset points', 
-                   fontsize=8, fontweight='bold', color='darkblue')
+                   fontsize=8, fontweight='bold', color='#001E5F')
     
     ax.set_title(title, fontweight='bold', fontsize=12)
     ax.set_xlabel('X Coordinate')
@@ -672,11 +671,7 @@ def main():
     if 'show_comparison' not in st.session_state:
         st.session_state.show_comparison = False
     
-    # Sidebar for parameters
-    st.sidebar.markdown('<h1 style="text-align: center; margin-bottom: 20px;">🏭 Facility Location Optimization</h1>', unsafe_allow_html=True)
-    
-    # About This App button (moved to top)
-    if st.sidebar.button("ℹ️ About This App", type="secondary", width='stretch'):
+    if st.sidebar.button("How to use this app", type="secondary", width='stretch'):
         st.session_state.show_about = True
         st.session_state.show_manual = False
         st.session_state.show_comparison = False
@@ -685,7 +680,7 @@ def main():
         st.rerun()
     
     st.sidebar.markdown("---")
-    st.sidebar.header("🔧 Common Parameters")
+    st.sidebar.subheader("Common parameters")
     
     # Sliders in vertical layout (one column)
     n_demand = st.sidebar.slider(
@@ -728,7 +723,7 @@ def main():
     )
     
     # Manual Solution button
-    if st.sidebar.button("📊 Visualize data and explore solutions", type="secondary", width='stretch'):
+    if st.sidebar.button("Explore solutions", type="secondary", width='stretch'):
         st.session_state.show_manual = True
         st.session_state.show_about = False
         st.session_state.current_problem = None
@@ -772,7 +767,7 @@ def main():
     distances = st.session_state.spatial_data['distances']
     
     st.sidebar.markdown("---")
-    st.sidebar.header("🎯 Solve Problems")
+    st.sidebar.subheader("Solve problems")
     
     # Individual solve buttons for each problem (vertical layout)
     if st.sidebar.button("🔴 LSCP", type="secondary", width='stretch'):
@@ -811,7 +806,7 @@ def main():
         st.rerun()
     
     # Compute All button
-    if st.sidebar.button("🚀 Compute All", type="primary", width='stretch'):
+    if st.sidebar.button("Compute all", type="primary", width='stretch'):
         st.session_state.show_comparison = True
         st.session_state.show_about = False
         st.session_state.show_manual = False
@@ -820,14 +815,8 @@ def main():
         st.rerun()
     
     st.sidebar.markdown("---")
-    st.sidebar.markdown("### 📝 Credits")
-    st.sidebar.markdown("**Created by:** Yaron Shaposhnik")
-    st.sidebar.markdown("**Email:** yaron.shaposhnik@simon.rochester.edu")
-    st.sidebar.markdown("**Year:** 2025")
-    
-    # Under construction warning banner (visible on all screens)
-    st.warning("⚠️ **Under Construction:** This application is currently under development. Some features may be incomplete or subject to change.", icon="🚧")
-    
+    st.caption("Under development · Some features may change.")
+
     # Main screen content based on state
     if st.session_state.current_problem:
         problem_name = st.session_state.current_problem
@@ -1765,7 +1754,7 @@ def main():
     
     elif st.session_state.show_about:
         # About this app content
-        st.subheader("ℹ️ About This App")
+        st.subheader("How to use this app")
         
         st.markdown("### How to use this app:")
         st.markdown("1. **Adjust parameters** in the sidebar (demand points, facilities, coverage radius, etc.)")
@@ -2093,9 +2082,8 @@ def main():
                     st.warning("⚠️ **Different Feasibility** One method found a solution while the other did not.")
             
     else:
-        # Blank main screen
-        st.markdown("### Welcome!")
-        st.markdown("Use the controls in the sidebar to get started")
+        st.write("Explore how coverage, distance, and cost affect where to open facilities.")
+        st.info("Set the parameters in the sidebar, then visualize the data or choose a model to solve.")
 
 if __name__ == "__main__":
     main()
